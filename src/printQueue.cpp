@@ -5,15 +5,11 @@
 #include "OPMMLib\config.hpp"
 
 void printQueue(std::queue<Proceso> secondQueue) {
-    std::stack<Proceso> stackTemp;
-
-    while (!secondQueue.empty()) {
-        stackTemp.push(secondQueue.front());
-        secondQueue.pop();
+    std::queue<Proceso>copia;
+    copia=secondQueue;
+    while (!copia.empty()) {
+        printProcess(copia.front());
+        copia.pop();
     }
 
-    while (!stackTemp.empty()) {
-        printProcess(stackTemp.top());
-        stackTemp.pop();
-    }
 }

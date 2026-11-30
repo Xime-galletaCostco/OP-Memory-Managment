@@ -96,7 +96,7 @@ void roundRobin(std::list<Bloque> &memoria, Paquete datos)
 
 		if (mainQueue.front().cuanto > 0)
 		{
-			if (mainQueue.front().cuanto == (datos.sysQuantum - 1))
+			if (mainQueue.front().cuanto >0)
 			{
 				Proceso temp = mainQueue.front();
 				mainQueue.pop();
@@ -111,8 +111,9 @@ void roundRobin(std::list<Bloque> &memoria, Paquete datos)
 						break;
 					}
 				}
-				imprimirListaRR(mainQueue);
+	
 			}
+			imprimirListaRR(mainQueue);
 		}
 		else
 		{
