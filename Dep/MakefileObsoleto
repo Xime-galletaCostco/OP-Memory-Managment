@@ -1,0 +1,42 @@
+# Makefile del proyecto
+
+# Variables
+	# Basicas
+		# Selecciona el compilador de C++ (MSYS2:UCRT64:g++)
+CXX := g++
+		# Selecciona todos los archivos de la carpeta src (archivos fuente sin). No incluye el directorio OPMMLib
+SRC := $(wildcard src/*.cpp)
+
+	# Variables que empiezan con G, se refiere a G de graficos y son las variables necesarias para compilar la parte grafica
+		# Archivos del apartado de CLI que son redundantes en GUI
+GEXCLUDES := src/main.cpp src/menuPrincipal.cpp
+		# Incluye los archivos de la carpeta graficos y src excluyendo GEXCLUDES
+GSRC := $(wildcard graficos/*.cpp) $(filter-out $(GEXCLUDES), $(SRC))
+		# Flags necesarias para la compilacion de sfml
+GCXXFLAGS := -lsfml-graphics -lsfml-window -lsfml-system
+
+	# Variables para crear el archivo de salida
+		# Toma el nombre de la carpeta (en caso de los que clonamos el repo OP-Memory-Managment
+ProjectName := $(notdir $(CURDIR))
+		# Indica el directorio donde se guardara
+TARGETDIR := output
+		# Crea la ruta destino con el directorio y el nombre
+TARGET := $(TARGETDIR)/$(ProjectName).exe
+
+# Reglas de compilacion
+
+	# CLI compila el proyecto para CLI (es tambien la opcion default)
+cli:
+	$(CXX) $(SRC) -o $(TARGET)
+
+	# Compila el proyecto para GUI
+graphics:
+	$(CXX) $(GSRC) -o $(TARGET) $(GCXXFLAGS)
+
+	# Ejecuta la salida
+run:
+	$(TARGET)
+
+	# Limpia la salida (en otros proyectos es mas util)
+clean:
+	del $(TARGET)

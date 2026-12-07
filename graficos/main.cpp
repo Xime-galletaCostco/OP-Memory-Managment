@@ -1,8 +1,8 @@
 #include <iostream>
 #include <list>
-#include "OPMMLib\roundRobin.hpp"
-#include "OPMMLib\config.hpp"
-#include "OPMMLib\menuPrincipal.hpp"
+#include "..\src\OPMMLib\roundRobin.hpp"
+#include "..\src\OPMMLib\config.hpp"
+#include "..\src\OPMMLib\menuPrincipal.hpp"
 
 using namespace std;
 
