@@ -3,6 +3,7 @@
 #include "..\src\OPMMLib\roundRobin.hpp"
 #include "..\src\OPMMLib\config.hpp"
 #include "..\src\OPMMLib\menuPrincipal.hpp"
+#include "simulacion.hpp"
 
 using namespace std;
 
@@ -19,7 +20,8 @@ int main() {
         inicial.process = {0, 0, 0};
         inicial.size = datos.memSize;
         memoria.push_front(inicial);
-        roundRobin(memoria, datos);
+        ejecutarSimulacionGrafica(memoria,datos);
+        //roundRobin(memoria, datos);
     }
 
     /*

@@ -18,7 +18,8 @@ en su lugar use std::--- antes de cada sentencia como queue, stack o cout para l
 #include "OPMMLib\menuPrincipal.hpp"
 #include "OPMMLib\config.hpp"
 #include "OPMMLib\imprimirListaRR.hpp"
-void roundRobin(std::list<Bloque> &memoria, Paquete datos)
+#include "OPMMLib\roundRobin.hpp"
+void roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCallback onUpdate)
 {
 	// variables de round robin
 	int sig_id = 0;
@@ -44,7 +45,7 @@ void roundRobin(std::list<Bloque> &memoria, Paquete datos)
 			std::cout << "Peor Ajuste ---";
 		}
 		ciclo++;
-
+		std::string mensajeEvento="";
 		procesoNuevo = procesos(datos.maxSize, datos.procQuantum);
 		procesoNuevo.id = ++sig_id;
 		newQueue.push(procesoNuevo);
@@ -111,7 +112,7 @@ void roundRobin(std::list<Bloque> &memoria, Paquete datos)
 						break;
 					}
 				}
-	
+				mensajeEvento = "Atendiendo proceso [" + std::to_string(temp.id) + ", " + std::to_string(temp.tam) + ", " + std::to_string(temp.cuanto) + "]";
 			}
 			imprimirListaRR(mainQueue);
 		}
@@ -141,8 +142,14 @@ void roundRobin(std::list<Bloque> &memoria, Paquete datos)
 			liberarDeVerdad(memoria);
 			std::cout << "Condensando huecos: ";
 			printList(memoria);
+			mensajeEvento = "Descargando proceso [" + std::to_string(idTerminado) + ", " + std::to_string(tamTerminado) + ", 0] y condensando huecos";
 		}
-
+		if(onUpdate){//si tenemos activado lo de graficos
+			if (!onUpdate(ciclo - 1, datos, memoria, mainQueue, procesoNuevo, mensajeEvento)){//justo se ejecuta la funcion o ese pase de datos y si el usuario cierra la ventana ppues se desactiva lo de observar
+        		salir = true;
+        		break;
+    		}
+		}
 		std::this_thread::sleep_for(std::chrono::milliseconds(datos.velocidad_ms));
 
 		std::cout << std::endl;
