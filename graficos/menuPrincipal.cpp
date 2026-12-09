@@ -46,6 +46,7 @@ Paquete menuPrincipal() {
         "Configuracion",
         sf::Style::Titlebar | sf::Style::Close
     );
+    sf::View view(sf::FloatRect({0.f, 0.f}, {LOGICAL_W, LOGICAL_H}));
     window.setView(view);
     sf::Font font;
     if (!font.openFromFile("C:/Windows/Fonts/arial.ttf")) return {0, 0, 0, 0, 0, 0};
