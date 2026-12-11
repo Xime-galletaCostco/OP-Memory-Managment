@@ -5,6 +5,9 @@ en su lugar use std::--- antes de cada sentencia como queue, stack o cout para l
 */
 
 #include <iostream>
+#include <map>
+#include <string>
+#include <iterator>
 // Cabeceras para el delay (las tome del codigo de alexander)
 #include <chrono>
 #include <thread>
@@ -19,13 +22,20 @@ en su lugar use std::--- antes de cada sentencia como queue, stack o cout para l
 #include "OPMMLib\config.hpp"
 #include "OPMMLib\imprimirListaRR.hpp"
 #include "OPMMLib\roundRobin.hpp"
-void roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCallback onUpdate)
+#include "OPMMLib\estadisticas.hpp"
+Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCallback onUpdate)
 {
 	// variables de round robin
 	int sig_id = 0;
 	int ciclo = 0;		// ciclo ;)
 	bool salir = false; // Bandera para la salida
 	Proceso procesoNuevo;
+	// estas son las variables para calcular las estadísticas jeje
+	Estadisticas stats;				 // resultado que se regresa al terminar la simulacion
+	std::map<int, int> cicloIngreso; // id del proceso -> ciclo en que entro a memoria
+	long long sumaAtencion = 0;		 // suma de los ciclos de atencion de los procesos terminados
+	double sumaOcupacion = 0;		 // suma del porcentaje de memoria ocupada medido en cada ciclo
+	int ciclosMedidos = 0;			 // ciclos en los que se midió la ocupacion
 
 	std::queue<Proceso> mainQueue; // cola de procesos listos (se puede renombrar a readyQueue si se implementa la bloquedQueue)
 	/*Alguna vez aqui habian variables y couts, ya no mas*/
@@ -46,12 +56,15 @@ void roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCallback onU
 		}
 		ciclo++;
 		std::string mensajeEvento="";
+		int cicloActual = ciclo - 1; // [ESTADISTICAS] (voy a poner esto en lo que a estadísticas refiere) numero de ciclo que se muestra en pantalla
 		procesoNuevo = procesos(datos.maxSize, datos.procQuantum);
 		procesoNuevo.id = ++sig_id;
 		newQueue.push(procesoNuevo);
 		// NO MUEVAN LA LOGICA DE LOS AJUSTES CON ESO YA ESTA BIEN (Solo se movio la impresion)
 
 		// debug, modificacion de el orden para imprimir
+		size_t tamAntes = mainQueue.size();		 // [ESTADISTICAS] para detectar si el proceso entro a memoria
+		Proceso intento = newQueue.front();		 // [EVENTOS] proceso que intenta entrar (el que imprime "Entra Proceso")
 		if (!newQueue.empty())
 		{
 			std::cout << "\nEntra Proceso: ";
@@ -84,6 +97,13 @@ void roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCallback onU
 				}
 			}
 		} // cierre de condicional para colocacion, es para que no nos confundamos
+		// [ESTADISTICAS] si la cola de listos creció, el proceso entró a memoria en este ciclo
+		if (mainQueue.size() > tamAntes)
+		{
+			cicloIngreso[mainQueue.back().id] = cicloActual;
+		}
+		// [EVENTOS] salida "Entra Proceso" de este ciclo (misma que la consola)
+		mensajeEvento += "Entra Proceso: [" + std::to_string(intento.id) + ", " + std::to_string(intento.tam) + ", " + std::to_string(intento.cuanto) + "]\n";
 		// bloque interfaz
 		// debug de bloque interfaz para que cuadre la salida esperada
 		if (mainQueue.empty())
@@ -91,6 +111,9 @@ void roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCallback onU
 			break;
 		} // si no hay ninguno por atender pues se sale
 		std::cout << "\n> Atendiendo proceso: [" << mainQueue.front().id << "," << mainQueue.front().tam << "," << mainQueue.front().cuanto << "]" << std::endl;
+
+		// [EVENTOS] salida "Atendiendo proceso" de este ciclo (misma que la consola)
+		mensajeEvento += "Atendiendo proceso: [" + std::to_string(mainQueue.front().id) + "," + std::to_string(mainQueue.front().tam) + "," + std::to_string(mainQueue.front().cuanto) + "]\n";
 
 		// bloque bucle(se fue el bucle, ahora solo resta el cuanto):
 		mainQueue.front().cuanto -= datos.sysQuantum; // aqui se le resta el quantum al proceso que esta en la cabeza de la cola
@@ -112,7 +135,6 @@ void roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCallback onU
 						break;
 					}
 				}
-				mensajeEvento = "Atendiendo proceso [" + std::to_string(temp.id) + ", " + std::to_string(temp.tam) + ", " + std::to_string(temp.cuanto) + "]";
 			}
 			imprimirListaRR(mainQueue);
 		}
@@ -137,13 +159,53 @@ void roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCallback onU
 				}
 			}
 			std::cout << std::endl;
+			// [EVENTOS] huecos contiguos que se van a condensar: el que deja el proceso mas sus vecinos libres
+			std::string huecosCondensados = "";
+			auto bloqueLiberado = memoria.begin();
+			while (bloqueLiberado != memoria.end() && !(!bloqueLiberado->estado && bloqueLiberado->process.id == idTerminado))
+			{
+				++bloqueLiberado;
+			}
+			if (bloqueLiberado != memoria.end())
+			{
+				auto primerHueco = bloqueLiberado;
+				auto ultimoHueco = bloqueLiberado;
+				while (primerHueco != memoria.begin() && std::prev(primerHueco)->estado)
+				{
+					--primerHueco;
+				}
+				while (std::next(ultimoHueco) != memoria.end() && std::next(ultimoHueco)->estado)
+				{
+					++ultimoHueco;
+				}
+				for (auto it = primerHueco; it != std::next(ultimoHueco); ++it)
+				{
+					huecosCondensados += "[0," + std::to_string(it->size) + ",0]";
+				}
+			}
 			liberarMemoria(memoria, idTerminado); // aqui ya sacamos ese proceso de la cola de listos y de ram
 			//Debug de 26 de noviembre arreglando condensaciones pendientes si la memoria no se limpia bien
 			liberarDeVerdad(memoria);
 			std::cout << "Condensando huecos: ";
 			printList(memoria);
-			mensajeEvento = "Descargando proceso [" + std::to_string(idTerminado) + ", " + std::to_string(tamTerminado) + ", 0] y condensando huecos";
+			// [EVENTOS] salidas "Descargando proceso" y "Condensando huecos" de este ciclo (mismas que la consola)
+			mensajeEvento += "Descargando proceso: [" + std::to_string(idTerminado) + "," + std::to_string(tamTerminado) + ",0]\n";
+			mensajeEvento += "Condensando huecos: " + huecosCondensados + "\n";
+			// [ESTADISTICAS] proceso atendido por completo y su tiempo de atencion (ciclos desde que entro a memoria hasta que termino)
+			stats.procesosAtendidos++;
+			sumaAtencion += cicloActual - cicloIngreso[idTerminado] + 1;
 		}
+		// [ESTADISTICAS] porcentaje de memoria ocupada por procesos al terminar este ciclo
+		int ocupadoKB = 0;
+		for (const auto &b : memoria)
+		{
+			if (!b.estado)
+			{
+				ocupadoKB += b.size;
+			}
+		}
+		sumaOcupacion += 100.0 * ocupadoKB / datos.memSize;
+		ciclosMedidos++;
 		if(onUpdate){//si tenemos activado lo de graficos
 			if (!onUpdate(ciclo - 1, datos, memoria, mainQueue, procesoNuevo, mensajeEvento)){//justo se ejecuta la funcion o ese pase de datos y si el usuario cierra la ventana ppues se desactiva lo de observar
         		salir = true;
@@ -163,4 +225,14 @@ void roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCallback onU
 	{
 		std::cout << "\nEjecucion detenida por el usuario\n" << std::endl;
 	}
+	// [ESTADISTICAS] valores finales que se regresan
+	if (stats.procesosAtendidos > 0)
+	{
+		stats.tiempoMedioAtencion = static_cast<double>(sumaAtencion) / stats.procesosAtendidos;
+	}
+	if (ciclosMedidos > 0)
+	{
+		stats.ocupacionPromedio = sumaOcupacion / ciclosMedidos;
+	}
+	return stats;
 }
