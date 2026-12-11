@@ -6,6 +6,8 @@
 #include "config.hpp"
 #include "menuPrincipal.hpp"
 #include "procesos.hpp"
+#include "estadísticas.hpp"
+
 using simulacionCallback=std::function<bool(
     int ciclo,
     const Paquete& datos,
@@ -15,4 +17,5 @@ using simulacionCallback=std::function<bool(
     const std::string & mensajeEvento
 
 )>;
-void roundRobin(std::list <Bloque>&memoria, Paquete datos,simulacionCallback onUpdate=nullptr);
+
+Estadisticas roundRobin(std::list <Bloque>&memoria, Paquete datos,simulacionCallback onUpdate=nullptr);
