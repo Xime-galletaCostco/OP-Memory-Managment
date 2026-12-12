@@ -35,6 +35,24 @@ void ejecutarSimulacionGrafica(std::list<Bloque> &memoria, Paquete datos)
     {
     }
 
+    // seccion para imprimir ciclo y tipo de ajuste
+    const float CICLO_X = 30.f;
+    const float CICLO_Y = 30.f;
+    const float CICLO_W = 840.f;
+    const float CICLO_H = 50.f;
+    sf::RectangleShape rectCiclo({CICLO_W, CICLO_H});
+    rectCiclo.setPosition({CICLO_X, CICLO_Y});
+    rectCiclo.setFillColor(sf::Color(71, 72, 116));
+    rectCiclo.setOutlineThickness(3.f);
+    sf::Text textoCiclo(font, "Ciclo: 0", 24);
+    textoCiclo.setFillColor(sf::Color::White);
+    sf::Text textoAjuste(font, "Ajuste: ", 24);
+    textoAjuste.setFillColor(sf::Color::White);
+    sf::FloatRect boundsCiclo = textoCiclo.getLocalBounds();
+    textoCiclo.setOrigin({boundsCiclo.position.x + boundsCiclo.size.x / 2.f, boundsCiclo.position.y + boundsCiclo.size.y / 2.f});
+    sf::FloatRect boundsAjuste = textoAjuste.getLocalBounds();
+    textoAjuste.setOrigin({boundsAjuste.position.x + boundsAjuste.size.x / 2.f, boundsAjuste.position.y + boundsAjuste.size.y / 2.f});
+
     // seccion para la memoria
     const float MEM_X = 30.f;
     const float MEM_Y = 95.f;
@@ -190,6 +208,16 @@ void ejecutarSimulacionGrafica(std::list<Bloque> &memoria, Paquete datos)
                 return false;
 
             window.clear(sf::Color(30, 30, 30));
+
+            window.draw(rectCiclo);
+            std::string etiquetaCiclo = "Ciclo: " + std::to_string(ciclo) + ", Ajuste: " + ((paquete.allocatorFlag == 1) ? "Primer Ajuste" : "Peor Ajuste");
+            sf::Text textoCiclo(font, etiquetaCiclo, 24);
+            textoCiclo.setFillColor(sf::Color::White);
+            sf::FloatRect boundsCiclo = textoCiclo.getLocalBounds();
+            textoCiclo.setOrigin({boundsCiclo.position.x + boundsCiclo.size.x / 2.f, boundsCiclo.position.y + boundsCiclo.size.y / 2.f});
+            textoCiclo.setPosition({CICLO_X + CICLO_W / 2.f, CICLO_Y + CICLO_H / 2.f});
+            window.draw(textoCiclo);
+
             window.draw(rectMem);
             window.draw(tituloMem);
             const float MEM_PADDING_X = MEM_X + 15.f;
@@ -214,12 +242,19 @@ void ejecutarSimulacionGrafica(std::list<Bloque> &memoria, Paquete datos)
                     rect.setFillColor(colorBloque);
                 }
                 rect.setOutlineColor(sf::Color::Black);
-                rect.setOutlineThickness(5.f);
+                rect.setOutlineThickness(1.f);
                 window.draw(rect);
                 if (!bloque.estado)
                 {
                     std::string etiqueta = "P" + std::to_string(bloque.process.id) + " - " + std::to_string(bloque.size) + " KB - " + "C: " + std::to_string(bloque.process.cuanto);
-                    sf::Text txt(font, etiqueta, 16);
+                    unsigned int fontSize;
+                    if (alto < 20.f)
+                        fontSize = 0; // no se dibuja texto si es muy pequeño
+                    else if (alto < 30.f)
+                        fontSize = 12;
+                    else
+                        fontSize = 16;
+                    sf::Text txt(font, etiqueta, fontSize);
                     txt.setFillColor(textoBloque);
                     sf::FloatRect b = txt.getLocalBounds();
                     txt.setOrigin({b.position.x + b.size.x / 2.f, b.position.y + b.size.y / 2.f});

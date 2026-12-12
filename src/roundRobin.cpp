@@ -31,12 +31,12 @@ Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCall
 	int ciclo = 0;		// ciclo ;)
 	bool salir = false; // Bandera para la salida
 	Proceso procesoNuevo;
-	// estas son las variables para calcular las estadísticas jeje
+	// [ESTADISTICAS] variables para calcular las estadisticas del requerimiento
 	Estadisticas stats;				 // resultado que se regresa al terminar la simulacion
 	std::map<int, int> cicloIngreso; // id del proceso -> ciclo en que entro a memoria
 	long long sumaAtencion = 0;		 // suma de los ciclos de atencion de los procesos terminados
-	double sumaOcupacion = 0;		 // suma del porcentaje de memoria ocupada medido en cada ciclo
-	int ciclosMedidos = 0;			 // ciclos en los que se midió la ocupacion
+	double sumaOcupacion = 0;		 // suma del % de memoria ocupada medido en cada ciclo
+	int ciclosMedidos = 0;			 // ciclos en los que se midio la ocupacion
 
 	std::queue<Proceso> mainQueue; // cola de procesos listos (se puede renombrar a readyQueue si se implementa la bloquedQueue)
 	/*Alguna vez aqui habian variables y couts, ya no mas*/
@@ -57,7 +57,7 @@ Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCall
 		}
 		ciclo++;
 		std::string mensajeEvento="";
-		int cicloActual = ciclo - 1; // [ESTADISTICAS] (voy a poner esto en lo que a estadísticas refiere) numero de ciclo que se muestra en pantalla
+		int cicloActual = ciclo - 1; // [ESTADISTICAS] numero de ciclo que se muestra en pantalla
 		procesoNuevo = procesos(datos.maxSize, datos.procQuantum);
 		procesoNuevo.id = ++sig_id;
 		newQueue.push(procesoNuevo);
@@ -98,7 +98,7 @@ Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCall
 				}
 			}
 		} // cierre de condicional para colocacion, es para que no nos confundamos
-		// [ESTADISTICAS] si la cola de listos creció, el proceso entró a memoria en este ciclo
+		// [ESTADISTICAS] si la cola de listos crecio, el proceso entro a memoria en este ciclo
 		if (mainQueue.size() > tamAntes)
 		{
 			cicloIngreso[mainQueue.back().id] = cicloActual;
@@ -162,6 +162,7 @@ Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCall
 			std::cout << std::endl;
 			// [EVENTOS] huecos contiguos que se van a condensar: el que deja el proceso mas sus vecinos libres
 			std::string huecosCondensados = "";
+			int cantidadHuecos = 0; // [EVENTOS] cuantos huecos contiguos hay (el que deja el proceso + sus vecinos libres)
 			auto bloqueLiberado = memoria.begin();
 			while (bloqueLiberado != memoria.end() && !(!bloqueLiberado->estado && bloqueLiberado->process.id == idTerminado))
 			{
@@ -182,6 +183,7 @@ Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCall
 				for (auto it = primerHueco; it != std::next(ultimoHueco); ++it)
 				{
 					huecosCondensados += "[0," + std::to_string(it->size) + ",0]";
+					cantidadHuecos++;
 				}
 			}
 			liberarMemoria(memoria, idTerminado); // aqui ya sacamos ese proceso de la cola de listos y de ram
@@ -191,7 +193,10 @@ Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCall
 			printList(memoria);
 			// [EVENTOS] salidas "Descargando proceso" y "Condensando huecos" de este ciclo (mismas que la consola)
 			mensajeEvento += "Descargando proceso: [" + std::to_string(idTerminado) + "," + std::to_string(tamTerminado) + ",0]\n";
-			mensajeEvento += "Condensando huecos: " + huecosCondensados + "\n";
+			if (cantidadHuecos > 1) // [EVENTOS] solo se muestra si de verdad hay huecos contiguos que se unen
+			{
+				mensajeEvento += "Condensando huecos: " + huecosCondensados + "\n";
+			}
 			// [ESTADISTICAS] proceso atendido por completo y su tiempo de atencion (ciclos desde que entro a memoria hasta que termino)
 			stats.procesosAtendidos++;
 			sumaAtencion += cicloActual - cicloIngreso[idTerminado] + 1;
