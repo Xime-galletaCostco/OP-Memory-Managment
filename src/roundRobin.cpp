@@ -24,9 +24,7 @@ en su lugar use std::--- antes de cada sentencia como queue, stack o cout para l
 #include "OPMMLib\roundRobin.hpp"
 #include "OPMMLib\estadísticas.hpp"
 
-Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete 
-
-datos,simulacionCallback onUpdate)
+Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCallback onUpdate)
 {
 	// variables de round robin
 	int sig_id = 0;

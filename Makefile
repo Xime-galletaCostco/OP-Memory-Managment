@@ -16,6 +16,10 @@ consola:
 graficos:
 	$(CXX) $(GSRC) -o $(TARGET) $(GCXXFLAGS)
 
+debug:
+	$(CXX) -g -O0 $(GSRC) -o $(TARGET) $(GCXXFLAGS)
+	gdb $(TARGET)
+
 run:
 	$(TARGET)
 
