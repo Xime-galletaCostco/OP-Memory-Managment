@@ -3,7 +3,9 @@ SRC := $(wildcard src/*.cpp)
 
 GEXCLUDES := src/main.cpp src/menuPrincipal.cpp src/simulacion.cpp
 GSRC := $(wildcard graficos/*.cpp) $(filter-out $(GEXCLUDES), $(SRC))
-GCXXFLAGS := -lsfml-graphics -lsfml-window -lsfml-system
+
+LDFLAGS_STATIC := -static-libgcc -static-libstdc++
+GCXXFLAGS := $(LDFLAGS_STATIC) -lsfml-graphics -lsfml-window -lsfml-system
 
 ProjectName := $(notdir $(CURDIR))
 TARGETDIR := output
@@ -20,7 +22,7 @@ debug:
 	gdb $(TARGET)
 
 release:
-	$(CXX) -O3 -DNDEBUG $(SRC) -o $(TARGETDIR)/EntregaFinalEq9CLI.exe
+	$(CXX) -O3 -DNDEBUG $(SRC) -o $(TARGETDIR)/EntregaFinalEq9CLI.exe $(LDFLAGS_STATIC)
 	$(CXX) -O3 -DNDEBUG $(GSRC) -o $(TARGETDIR)/EntregaFinalEq9GUI.exe $(GCXXFLAGS)
 
 run-cli:
