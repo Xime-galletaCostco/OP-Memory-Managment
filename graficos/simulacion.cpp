@@ -1,13 +1,13 @@
 #include <SFML/Graphics.hpp>
-#include "simulacion.hpp"
-#include "..\src\OPMMLib\roundRobin.hpp"
+#include "..\Lib\simulacion.hpp"
+#include "..\Lib\roundRobin.hpp"
 #include <queue>
 #include <vector>
 #include <cmath> //para el circulo de rr
 #include <string>
 #include <cstdio> //para los estados de los procesos
 
-void ejecutarSimulacionGrafica(std::list<Bloque> &memoria, Paquete datos)
+void ejecutarSimulacion(std::list<Bloque> &memoria, Paquete datos)
 {
     // pegamos lo de menu principal para mantener medidas
     const float LOGICAL_W = 900.f;
@@ -242,7 +242,7 @@ void ejecutarSimulacionGrafica(std::list<Bloque> &memoria, Paquete datos)
                     rect.setFillColor(colorBloque);
                 }
                 rect.setOutlineColor(sf::Color::Black);
-                rect.setOutlineThickness(1.f);
+                rect.setOutlineThickness(2.f);
                 window.draw(rect);
                 if (!bloque.estado)
                 {
@@ -293,7 +293,7 @@ void ejecutarSimulacionGrafica(std::list<Bloque> &memoria, Paquete datos)
                 for (auto i = 0; i < recorrerRR.size(); i++)
                 {
                     // para que se vea lindo voy a poner que si es par se dibuje de un color distinto
-                    bool azul = (i % 2 == 0);
+                    bool azul = (recorrerRR[i].id % 2 == 0);
                     sf::Color colorRebanada = azul ? sf::Color(55, 110, 200) : sf::Color::White;
                     sf::Color textoRebanada = azul ? sf::Color::White : sf::Color(30, 30, 60);
                     sf::VertexArray rebanada(sf::PrimitiveType::TriangleFan);

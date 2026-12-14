@@ -1,5 +1,5 @@
-#include "OPMMLib\config.hpp"
-#include "OPMMLib\procesos.hpp"
+#include "..\Lib\config.hpp"
+#include "..\Lib\procesos.hpp"
 #include <iostream>
 #include <vector>
 using namespace std;

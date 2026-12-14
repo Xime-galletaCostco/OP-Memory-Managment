@@ -1,5 +1,5 @@
 #include <iostream>
-#include "OPMMLib\menuPrincipal.hpp"
+#include "..\Lib\menuPrincipal.hpp"
 
 Paquete menuPrincipal()
 {

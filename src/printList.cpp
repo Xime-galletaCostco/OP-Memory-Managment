@@ -1,6 +1,6 @@
 #include <iostream>
 #include <list>
-#include "OPMMLib\config.hpp"
+#include "..\Lib\config.hpp"
 
 // funcion para poder imprimir la lista con los procesos en memoria
 void printList(const std::list<Bloque> &memoria)

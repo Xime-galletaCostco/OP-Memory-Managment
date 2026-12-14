@@ -1,6 +1,6 @@
 /*
 funcion round robin por Zachenleth
-a diferencia del codigo de alex, aqui no utilice la linea "using namespace std;" por costumbre.
+aqui no utilice la linea "using namespace std;" por costumbre.
 en su lugar use std::--- antes de cada sentencia como queue, stack o cout para llamarlas individualmente (si se requiere cambiar no hay problema)
 */
 
@@ -8,23 +8,20 @@ en su lugar use std::--- antes de cada sentencia como queue, stack o cout para l
 #include <map>
 #include <string>
 #include <iterator>
-// Cabeceras para el delay (las tome del codigo de alexander)
+// Cabeceras para el delay (las tome del codigo de procesos (codigo de alex))
 #include <chrono>
 #include <thread>
 // Cabeceras propias
-#include "OPMMLib\procesos.hpp"	  // aqui se define el tipo de dato Proceso que es una struct
-#include "OPMMLib\printQueue.hpp" // contiene la funcion que imprime la memoria de izq a der ultimo a primer elemento respectivamente
-#include "OPMMLib\primerAjuste.hpp"
-#include "OPMMLib\peorAjuste.hpp"
-#include "OPMMLib\printList.hpp"   //imprimir la memoria
-#include "OPMMLib\SPresionada.hpp" //Para que el usuario pare la ejecución
-#include "OPMMLib\menuPrincipal.hpp"
-#include "OPMMLib\config.hpp"
-#include "OPMMLib\imprimirListaRR.hpp"
-#include "OPMMLib\roundRobin.hpp"
-#include "OPMMLib\estadísticas.hpp"
+#include "..\Lib\procesos.hpp"	  // aqui se define el tipo de dato Proceso que es una struct
+#include "..\Lib\primerAjuste.hpp"
+#include "..\Lib\peorAjuste.hpp"
+#include "..\Lib\teclas.hpp" //Para que el usuario pare la ejecución
+#include "..\Lib\menuPrincipal.hpp"
+#include "..\Lib\config.hpp"
+#include "..\Lib\roundRobin.hpp"
+#include "..\Lib\estadísticas.hpp"
 
-Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCallback onUpdate)
+Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos, simulacionCallback onUpdate)
 {
 	// variables de round robin
 	int sig_id = 0;
@@ -46,15 +43,6 @@ Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCall
 
 	do
 	{
-		std::cout << "\n--- Ciclo: " << ciclo << ", Ajuste: ";
-		if (datos.allocatorFlag == 1)
-		{
-			std::cout << "Primer Ajuste ---";
-		}
-		else if (datos.allocatorFlag == 2)
-		{
-			std::cout << "Peor Ajuste ---";
-		}
 		ciclo++;
 		std::string mensajeEvento="";
 		int cicloActual = ciclo - 1; // [ESTADISTICAS] numero de ciclo que se muestra en pantalla
@@ -68,33 +56,20 @@ Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCall
 		Proceso intento = newQueue.front();		 // [EVENTOS] proceso que intenta entrar (el que imprime "Entra Proceso")
 		if (!newQueue.empty())
 		{
-			std::cout << "\nEntra Proceso: ";
-			printProcess(newQueue.front());
-			std::cout << "\nMemoria: ";
 			if (datos.allocatorFlag == 1)
 			{
 				if (primerAjuste(memoria, newQueue.front()))
 				{
-					printList(memoria);
 					mainQueue.push(newQueue.front());
 					newQueue.pop();
-				}
-				else
-				{
-					printList(memoria);
 				}
 			}
 			else if (datos.allocatorFlag == 2)
 			{
 				if (peorAjuste(memoria, newQueue.front()))
 				{
-					printList(memoria);
 					mainQueue.push(newQueue.front());
 					newQueue.pop();
-				}
-				else
-				{
-					printList(memoria);
 				}
 			}
 		} // cierre de condicional para colocacion, es para que no nos confundamos
@@ -111,7 +86,6 @@ Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCall
 		{
 			break;
 		} // si no hay ninguno por atender pues se sale
-		std::cout << "\n> Atendiendo proceso: [" << mainQueue.front().id << "," << mainQueue.front().tam << "," << mainQueue.front().cuanto << "]" << std::endl;
 
 		// [EVENTOS] salida "Atendiendo proceso" de este ciclo (misma que la consola)
 		mensajeEvento += "Atendiendo proceso: [" + std::to_string(mainQueue.front().id) + "," + std::to_string(mainQueue.front().tam) + "," + std::to_string(mainQueue.front().cuanto) + "]\n";
@@ -137,7 +111,6 @@ Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCall
 					}
 				}
 			}
-			imprimirListaRR(mainQueue);
 		}
 		else
 		{
@@ -146,20 +119,6 @@ Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCall
 			int tamTerminado = mainQueue.front().tam;
 			mainQueue.pop();
 
-			imprimirListaRR(mainQueue);
-			std::cout << "\nDescargando proceso: [" << idTerminado << "," << tamTerminado << "," << "0]" << std::endl;
-			for (const auto &b : memoria)
-			{
-				if (!b.estado && b.process.id == idTerminado)
-				{
-					std::cout << "[0," << b.size << ",0]";
-				}
-				else
-				{
-					std::cout << "[" << b.process.id << "," << b.size << "," << b.process.cuanto << "]";
-				}
-			}
-			std::cout << std::endl;
 			// [EVENTOS] huecos contiguos que se van a condensar: el que deja el proceso mas sus vecinos libres
 			std::string huecosCondensados = "";
 			int cantidadHuecos = 0; // [EVENTOS] cuantos huecos contiguos hay (el que deja el proceso + sus vecinos libres)
@@ -189,8 +148,6 @@ Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCall
 			liberarMemoria(memoria, idTerminado); // aqui ya sacamos ese proceso de la cola de listos y de ram
 			//Debug de 26 de noviembre arreglando condensaciones pendientes si la memoria no se limpia bien
 			liberarDeVerdad(memoria);
-			std::cout << "Condensando huecos: ";
-			printList(memoria);
 			// [EVENTOS] salidas "Descargando proceso" y "Condensando huecos" de este ciclo (mismas que la consola)
 			mensajeEvento += "Descargando proceso: [" + std::to_string(idTerminado) + "," + std::to_string(tamTerminado) + ",0]\n";
 			if (cantidadHuecos > 1) // [EVENTOS] solo se muestra si de verdad hay huecos contiguos que se unen
@@ -218,19 +175,29 @@ Estadisticas roundRobin(std::list<Bloque> &memoria, Paquete datos,simulacionCall
         		break;
     		}
 		}
+
+		if (APresionada())
+		{
+			datos.velocidad_ms = datos.velocidad_ms + 100; // si se presiona A se reduce a la mitad el retardo entre ciclos
+		}
+
+		if (DPresionada())
+		{
+			datos.velocidad_ms = datos.velocidad_ms - 100; // si se presiona D se reduce a la mitad el retardo entre ciclos
+			if (datos.velocidad_ms < 100)
+			{
+				datos.velocidad_ms = 100; // no se puede tener retardo negativo
+			}
+		}
+
 		std::this_thread::sleep_for(std::chrono::milliseconds(datos.velocidad_ms));
 
-		std::cout << std::endl;
 		if (SPresionada())
 		{ // aquí se verifica por segunda vez, en el ciclo de los bloques
 			salir = true;
 			break;
 		}
 	} while (!salir);
-	if (salir)
-	{
-		std::cout << "\nEjecucion detenida por el usuario\n" << std::endl;
-	}
 	// [ESTADISTICAS] valores finales que se regresan
 	if (stats.procesosAtendidos > 0)
 	{

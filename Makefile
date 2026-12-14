@@ -1,7 +1,7 @@
 CXX := g++
 SRC := $(wildcard src/*.cpp)
 
-GEXCLUDES := src/main.cpp src/menuPrincipal.cpp
+GEXCLUDES := src/main.cpp src/menuPrincipal.cpp src/simulacion.cpp
 GSRC := $(wildcard graficos/*.cpp) $(filter-out $(GEXCLUDES), $(SRC))
 GCXXFLAGS := -lsfml-graphics -lsfml-window -lsfml-system
 
@@ -9,19 +9,34 @@ ProjectName := $(notdir $(CURDIR))
 TARGETDIR := output
 TARGET := $(TARGETDIR)/$(ProjectName).exe
 
-consola:
-	$(CXX) $(SRC) -o $(TARGET)
+build-cli:
+	$(CXX) $(SRC) -o $(TARGETDIR)/$(ProjectName)CLI.exe
 
-.PHONY: graficos
-graficos:
-	$(CXX) $(GSRC) -o $(TARGET) $(GCXXFLAGS)
+build-gui:
+	$(CXX) $(GSRC) -o $(TARGETDIR)/$(ProjectName)GUI.exe $(GCXXFLAGS)
 
 debug:
-	$(CXX) -g -O0 $(GSRC) -o $(TARGET) $(GCXXFLAGS)
+	$(CXX) -g -O0 $(GSRC) -o $(TARGETDIR)/$(ProjectName)Debug.exe $(GCXXFLAGS)
 	gdb $(TARGET)
 
-run:
-	$(TARGET)
+release:
+	$(CXX) -O3 -DNDEBUG $(SRC) -o $(TARGETDIR)/EntregaFinalEq9CLI.exe
+	$(CXX) -O3 -DNDEBUG $(GSRC) -o $(TARGETDIR)/EntregaFinalEq9GUI.exe $(GCXXFLAGS)
+
+run-cli:
+	$(TARGETDIR)/$(ProjectName)CLI.exe
+
+run-gui:
+	$(TARGETDIR)/$(ProjectName)GUI.exe
+
+run-debug:
+	gdb $(TARGET)
+
+run-release-cli:
+	$(TARGETDIR)/EntregaFinalEq9CLI.exe
+
+run-release-gui:
+	$(TARGETDIR)/EntregaFinalEq9GUI.exe
 
 clean:
-	del $(TARGET)
+	del $(TARGETDIR)\*.exe

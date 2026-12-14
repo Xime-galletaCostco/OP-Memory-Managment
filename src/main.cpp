@@ -1,8 +1,9 @@
 #include <iostream>
 #include <list>
-#include "OPMMLib\roundRobin.hpp"
-#include "OPMMLib\config.hpp"
-#include "OPMMLib\menuPrincipal.hpp"
+#include "..\Lib\roundRobin.hpp"
+#include "..\Lib\config.hpp"
+#include "..\Lib\menuPrincipal.hpp"
+#include "..\Lib\simulacion.hpp"
 
 using namespace std;
 int main()
@@ -29,7 +30,7 @@ int main()
             inicial.size = datos.memSize;
             memoria.push_front(inicial);
 
-            roundRobin(memoria, datos);
+            ejecutarSimulacion(memoria, datos);
             break;
         case 2:
             break;

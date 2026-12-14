@@ -1,5 +1,5 @@
 #include <iostream>
-#include "OPMMLib\procesos.hpp"
+#include "..\Lib\procesos.hpp"
 
 void printProcess(Proceso process){
 	std::cout << "["

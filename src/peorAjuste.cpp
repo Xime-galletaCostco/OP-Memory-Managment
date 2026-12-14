@@ -1,5 +1,5 @@
-#include "OPMMLib\config.hpp"
-#include "OPMMLib\procesos.hpp"
+#include "..\Lib\config.hpp"
+#include "..\Lib\procesos.hpp"
 
 bool peorAjuste(std::list<Bloque>&memoria,Proceso process){
     auto peor=memoria.end();

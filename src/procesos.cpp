@@ -1,6 +1,6 @@
 #include <cstdlib>
 #include <ctime>
-#include "OPMMLib\procesos.hpp"
+#include "..\Lib\procesos.hpp"
 
 Proceso procesos(int tam_max_proceso, int cuanto_max_proceso) {
     static bool semilla_iniciada = false;

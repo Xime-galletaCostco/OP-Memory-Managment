@@ -2,7 +2,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
-#include "..\src\OPMMLib\menuPrincipal.hpp"
+#include "..\Lib\menuPrincipal.hpp"
 struct Opcion {
     std::string texto;
     int valor;
