@@ -5,7 +5,7 @@ GEXCLUDES := src/main.cpp src/menuPrincipal.cpp src/simulacion.cpp
 GSRC := $(wildcard graficos/*.cpp) $(filter-out $(GEXCLUDES), $(SRC))
 
 LDFLAGS_STATIC := -static-libgcc -static-libstdc++
-GCXXFLAGS := $(LDFLAGS_STATIC) -lsfml-graphics -lsfml-window -lsfml-system
+GCXXFLAGS := $(LDFLAGS_STATIC) -mwindows -lsfml-graphics -lsfml-window -lsfml-system
 
 ProjectName := $(notdir $(CURDIR))
 TARGETDIR := output
